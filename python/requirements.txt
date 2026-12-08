@@ -2,6 +2,7 @@ contourpy==1.4.0
 cycler==0.12.1
 fonttools==4.68.0
 graphviz==0.21
+gpiozero==2.0.1.post3
 ikpy==4.4.4
 jax==0.12.0.1
 jaxlib==0.12.0.1
