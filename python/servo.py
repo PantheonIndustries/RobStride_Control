@@ -1,11 +1,12 @@
 """GPIO Zero servo wrapper and button controls.
 
-Use BCM GPIO numbering. Connect servo power to a suitable external supply;
-common its ground with the Raspberry Pi ground.
+Use BCM GPIO numbering. Power the servo from a suitable external supply
+and connect the supply ground to the Raspberry Pi ground.
 """
 
 import argparse
 from signal import pause
+from time import sleep
 
 from gpiozero import AngularServo, Button
 
@@ -32,12 +33,12 @@ class Servo:
         self._angle = initial_angle
         self._servo = AngularServo(
             pin,
+            initial_angle=initial_angle,
             min_angle=min_angle,
             max_angle=max_angle,
             min_pulse_width=min_pulse_width,
             max_pulse_width=max_pulse_width,
         )
-        self.set_angle(initial_angle)
 
     @property
     def angle(self) -> float:
@@ -104,7 +105,7 @@ class ServoControls:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Control a servo with GPIO Zero buttons")
+    parser = argparse.ArgumentParser(description="Test or control a GPIO Zero servo")
     parser.add_argument("--servo-pin", type=int, default=18)
     parser.add_argument("--decrease-pin", type=int, default=17)
     parser.add_argument("--increase-pin", type=int, default=27)
@@ -112,7 +113,22 @@ def main() -> None:
     parser.add_argument("--step", type=float, default=5)
     parser.add_argument("--min-angle", type=float, default=-90)
     parser.add_argument("--max-angle", type=float, default=90)
+    parser.add_argument("--test", action="store_true", help="Test movement without buttons")
     args = parser.parse_args()
+
+    if args.test:
+        midpoint = (args.min_angle + args.max_angle) / 2
+        with Servo(
+            pin=args.servo_pin,
+            min_angle=args.min_angle,
+            max_angle=args.max_angle,
+            initial_angle=midpoint,
+        ) as servo:
+            for target in (midpoint, midpoint + 10, midpoint - 10, midpoint):
+                angle = servo.set_angle(target)
+                print(f"Commanded angle: {angle:g}°")
+                sleep(1)
+        return
 
     servo = Servo(args.servo_pin, args.min_angle, args.max_angle)
     controls = None
