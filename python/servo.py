@@ -124,7 +124,7 @@ def main() -> None:
             max_angle=args.max_angle,
             initial_angle=midpoint,
         ) as servo:
-            for target in (midpoint, midpoint + 10, midpoint - 10, midpoint):
+            for target in (midpoint, midpoint + 20, midpoint - 20, midpoint):
                 angle = servo.set_angle(target)
                 print(f"Commanded angle: {angle:g}°")
                 sleep(1)
