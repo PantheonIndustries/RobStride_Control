@@ -12,7 +12,7 @@ class Leg:
     """
     Defines a Leg, consisting of a `hip` Motor and a `knee` Motor.
     """
-    def __init__(self, hip: Motor, knee: Motor):
+    def __init__(self, hip: Motor, knee: Motor, leg_chain: Chain = Chain.from_urdf_file("./leg2Motor.urdf")):
         self.hip = hip
         self.knee = knee
 
@@ -20,7 +20,7 @@ class Leg:
         self.foot_x = None
         self.foot_y = None
 
-        self.leg_chain = Chain.from_urdf_file("./leg2Motor.urdf")
+        self.leg_chain = leg_chain
 
         
     def estop(self):
